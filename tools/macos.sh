@@ -25,7 +25,7 @@ bash "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
   curl --fail --location --retry 3 --max-time 300 -o molten.tar \
     https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.1/MoltenVK-macos-privateapi.tar
   echo '5e662d77f7f280d9bd692ac5d626831198f404e28b0c8d4d11aac04bff8ff418  molten.tar' | shasum -a 256 -c -
-  tar xf molten.tar MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib
+  tar xf molten.tar MoltenVK/LICENSE MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib
 )
 cmake -S . -B "build/$arch" -G Ninja -DCMAKE_BUILD_TYPE=release \
   -DCMAKE_OSX_ARCHITECTURES="$arch" -DVCPKG_TARGET_TRIPLET="$triplet" \
@@ -40,6 +40,8 @@ sed -i '' 's/Cemu_release/Cemu/g' "$app/Contents/Info.plist"
 notices="$app/Contents/Resources/Licenses"
 mkdir -p "$notices"
 cp LICENSE.txt "$notices/Cemu.txt"
+cp "build/$arch/MoltenVK/LICENSE" "$notices/MoltenVK.txt"
+ditto dependencies/Vulkan-Headers/LICENSES "$notices/Vulkan-Headers"
 for file in "build/$arch/vcpkg_installed/$triplet/share/"*/copyright; do
   cp "$file" "$notices/$(basename "$(dirname "$file")").txt"
 done

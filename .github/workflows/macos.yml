@@ -2,6 +2,7 @@ name: Cemu for macOS
 on:
   pull_request:
   push:
+    branches: [main]
     tags: ['broomm-*']
   workflow_dispatch:
 permissions:
@@ -52,7 +53,7 @@ jobs:
             dependencies/vcpkg/buildtrees/*/*.log
   publish:
     needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/broomm-')
+    if: startsWith(github.ref, 'refs/tags/broomm-')
     runs-on: macos-15
     permissions:
       contents: write
