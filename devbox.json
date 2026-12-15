@@ -1,0 +1,10 @@
+{
+  "packages": {
+    "autoconf": "2.72",
+    "automake": "1.18.1",
+    "libtool":  "2.5.4",
+    "nasm":     "2.16.03",
+    "cmake":    "3.31.6",
+    "ninja":    "1.13.1"
+  }
+}

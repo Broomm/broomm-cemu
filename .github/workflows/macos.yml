@@ -1,0 +1,75 @@
+name: Cemu for macOS
+on:
+  pull_request:
+  push:
+    tags: ['broomm-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify Devbox bootstrap
+        id: seed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/seed_devbox.py
+      - uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+        with:
+          sha256-checksum: ${{ steps.seed.outputs.binary_sha256 }}
+          devbox-version: '0.18.4'
+          refresh-cli: 'true'
+          disable-nix-access-token: 'true'
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: build/vcpkg-cache
+          key: macos-15-${{ matrix.arch }}-${{ hashFiles('vcpkg.json', 'dependencies/vcpkg_overlay_ports*/**', 'devbox.lock') }}
+      - name: Compile and verify disk image
+        run: bash tools/macos.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Cemu-${{ matrix.arch }}
+          path: bin/Cemu-macOS-${{ matrix.arch }}.dmg
+          if-no-files-found: error
+      - name: Preserve build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diagnostics-${{ matrix.arch }}
+          path: |
+            build/*/vcpkg-manifest-install.log
+            dependencies/vcpkg/buildtrees/*/*.log
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/broomm-')
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: Cemu-*
+          merge-multiple: true
+      - name: Publish verified macOS builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(Cemu-macOS-arm64.dmg Cemu-macOS-x86_64.dmg)
+          for file in "${files[@]}"; do hdiutil verify "$file"; done
+          shasum -a 256 "${files[@]}" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Broomm Cemu for macOS · $GITHUB_REF_NAME" \
+            --notes "Unofficial Cemu build with a Metal window lifetime fix. Choose arm64 for Apple Silicon or x86_64 for Intel. Ad hoc signed for managed use, without notarization. MPL 2.0 source and build instructions are in the tagged repository." \
+            "${files[@]}" SHA256SUMS

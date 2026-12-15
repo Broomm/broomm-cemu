@@ -13,12 +13,6 @@ MetalLayerHandle::MetalLayerHandle(MTL::Device* device, const Vector2i& size, bo
     m_layer->setFramebufferOnly(true);
 }
 
-MetalLayerHandle::~MetalLayerHandle()
-{
-    if (m_layer)
-        m_layer->release();
-}
-
 void MetalLayerHandle::Resize(const Vector2i& size)
 {
     m_layer->setDrawableSize(CGSize{(float)size.x * m_layerScaleX, (float)size.y * m_layerScaleY});

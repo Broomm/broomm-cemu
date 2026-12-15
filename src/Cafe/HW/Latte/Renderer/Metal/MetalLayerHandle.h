@@ -11,8 +11,6 @@ public:
     MetalLayerHandle() = default;
     MetalLayerHandle(MTL::Device* device, const Vector2i& size, bool mainWindow);
 
-    ~MetalLayerHandle();
-
     void Resize(const Vector2i& size);
 
     bool AcquireDrawable();
@@ -24,8 +22,10 @@ public:
     CA::MetalDrawable* GetDrawable() const { return m_drawable; }
 
 private:
+    // Borrowed from MetalView. Copying a temporary handle into the renderer
+    // must leave the backing layer alive through AppKit window teardown.
     CA::MetalLayer* m_layer = nullptr;
-    float m_layerScaleX, m_layerScaleY;
+    float m_layerScaleX = 1, m_layerScaleY = 1;
 
     CA::MetalDrawable* m_drawable = nullptr;
 };
