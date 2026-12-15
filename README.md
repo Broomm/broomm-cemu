@@ -10,7 +10,7 @@ signed for managed use. Apple notarization is outside this build.
 
 Clone with `--recurse-submodules`. On a Mac with Xcode, Devbox 0.18.4
 and Nix, run `bash tools/macos.sh arm64` or `bash tools/macos.sh x86_64`.
-Use a clean checkout per architecture. The script downloads pinned build
+When building both, move bin/Cemu_release.app aside between architectures. The script downloads pinned build
 dependencies and MoltenVK 1.4.1, builds both renderers and verifies
 `bin/Cemu-macOS-<architecture>.dmg`. Tags matching `broomm-*` publish both
 images together. The upstream notes below describe the original project.

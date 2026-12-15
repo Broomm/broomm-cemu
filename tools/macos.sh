@@ -53,7 +53,7 @@ done
 codesign --force --deep --sign - --entitlements src/resource/cemu.macos.entitlements --options runtime "$app"
 codesign --verify --deep --strict "$app"
 for file in "$app/Contents/MacOS/Cemu" "$app/Contents/Frameworks/"*.dylib; do
-  lipo -verify_arch "$arch" "$file"
+  lipo "$file" -verify_arch "$arch"
 done
 image="bin/Cemu-macOS-$arch.dmg"
 hdiutil create -ov -volname Cemu -fs HFS+ -format UDZO -srcfolder "$stage" "$image"
